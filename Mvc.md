@@ -1,8 +1,7 @@
-# Flutter Mvc
 
-## Mvc
+# Mvc
 
-使用FlutterMvc的方式非常简单，在任意位置使用```Mvc```这个Widget即可。例如：
+使用Mvc的方式非常简单，直接使用```Mvc```这个```Widget```即可。例如：
 
 ```dart
 Mvc(
@@ -23,15 +22,7 @@ Mvc(create: () => IndexPageController())
 
 ## View
 
-View由Controller返回，类型为：
-
-```dart
-MvcView<TControllerType extends MvcController<TModelType>, TModelType>{
-    Widget buildView(MvcContext<TControllerType, TModelType> ctx);
-}
-```
-
-它有两个泛型参数，一个为Model的类型，一个为Controller的类型，一个抽象方法，再使用时需要指定这两个类型并且实现抽象方法，例如：
+View由Controller返回，使用如下方式创建：
 
 ```dart
 class IndexPage extends MvcView<IndexPageController, IndexPageModel> {
@@ -49,7 +40,9 @@ class IndexPage extends MvcView<IndexPageController, IndexPageModel> {
 }
 ```
 
-如上所示，在```buildView```中可以获取到Controller和Model，可以使用它们来构建UI。
+它有两个泛型参数，一个为Model的类型，一个为Controller的类型，一个```buildView```方法返回UI。
+
+```buildView```中可以获取到它的Controller和Model，可以使用它们来构建UI。
 
 如果不需要麻烦的Model，可以使用```MvcModelessView<TControllerType extends MvcController>```，它只有一个Controller的泛型类型。
 
@@ -98,17 +91,49 @@ class IndexPage extends MvcModelessView<IndexPageController> {
 
 ## Controller
 
+### 创建Controller
+
 继承自```MvcController```，实现```view```方法返回```MvcView```
 
 ```dart
-MvcView view(TModelType model);
+class IndexPageController extends MvcController<IndexPageModel> {
+  @override
+  void init() {
+    super.init();
+  }
+
+  @override
+  MvcView view(model) {
+    return IndexPage();
+  }
+}
 ```
 
 返回View时需要注意，返回的```MvcView```的泛型Controller和Model类型必须与Controller匹配
 
----
+### 创建无View的Controller
 
-Controller主要职责为管理状态，阅读此处： [Mvc的状态管理](../)
+继承 ```MvcProxyController```
+
+```dart
+class IndexDataController extends MvcProxyController {
+  @override
+  void init() {
+    super.init();
+  }
+}
+```
+
+无View的Controller使用```MvcProxy```来挂载
+
+```dart
+MvcProxy(
+    proxyCreate: () => IndexDataController(),
+    child: ...,
+)
+```
+
+没有View的Controller可以专注于逻辑的处理，而无需返回View，但它仍然可以提供状态。这在有些时候很有用。
 
 ### 生命周期
 
@@ -150,7 +175,7 @@ T? forward<T extends MvcController>({bool sort = false}) => context.forward<T>(s
 T? backward<T extends MvcController>({bool sort = false}) => context.backward<T>(sort: sort);
 ```
 
-如非必要不要传递```sort```为true，```sort```可以保证在获取同级的Controller时保证获取的顺序，但是它会增加性能消耗。
+如非必要不要传递```sort```为true，```sort```可以保证在获取同级的Controller时保证获取的顺序，但是它会增加性能消耗，如果不保证顺序，同级的Controller排序为挂载顺序。
 
 ### 从任意地方获取Controller
 
@@ -159,3 +184,44 @@ T? backward<T extends MvcController>({bool sort = false}) => context.backward<T>
 ```dart
 static T? get<T extends MvcController>({BuildContext? context, bool Function(T controller)? where});
 ```
+
+### MvcControllerPart
+
+当Controller中逻辑较多或者状态较多时，可以将一些独立的逻辑移入```MvcControllerPart```
+
+创建一个```MvcControllerPart```：
+
+```dart
+class IndexPageControllerBannerPart extends MvcControllerPart<IndexPageControllerPart> {
+  @override
+  void init() {
+    super.init();
+  }
+}
+```
+
+在Controller中注册```Part```：
+
+```dart
+registerPart<IndexPageControllerBannerPart>(IndexPageControllerBannerPart());
+```
+
+同一个Controller可以注册多个```Part```,但是同类型的仅可注册一个
+
+从Controller中获取```Part```：
+
+```dart
+part<IndexPageControllerBannerPart>()
+```
+
+获取时使用的泛型类型必须与注册时使用的一致。
+
+---
+
+```Part```具有如下特性：
+
+* ```Part```的```init```方法在注册时立即执行，```dispose```方法在Controller```dispose```执行。
+
+* 每个```Part```中都可以获取它所属的Controller
+
+* 每个```Part```中都有自己的状态，在```Part```中使用状态和Controller类似，有关```Part```状态相关的文档可以阅读此处：。
