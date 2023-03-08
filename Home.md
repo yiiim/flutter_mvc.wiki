@@ -1,13 +1,15 @@
 
 # 文档目录
 
-* [Getting started](./#Getting started)
-  * [Mvc](Mvc#Mvc)
+* [Getting started](./#Gettingstarted)
+  * [Mvc](./#使用)
   * [Model](Mvc#Model)
   * [View](Mvc#View)
   * [Controller](Mvc#Controller)
 
 # Getting started
+
+## 使用
 
 Flutter Mvc 是为了解决UI与逻辑分离的一个状态管理框架.
 
@@ -56,7 +58,7 @@ class MyApp extends StatelessWidget {
 }
 ```
 
-### 状态管理
+## 状态管理
 
 首先在Controller的init方法中初始化状态
 
