@@ -4,11 +4,11 @@ Flutter Mvc 是为了解决UI与逻辑分离的一个状态管理框架.
 
 ## 文档目录
 
-* [Flutter Mvc](../Mvc)
-  * [Mvc](../Mvc#Mvc)
-  * [Model](../Mvc#Model)
-  * [View](../Mvc#View)
-  * [Controller](../Mvc#Controller)
+* [Flutter Mvc](Mvc)
+  * [Mvc](Mvc#Mvc)
+  * [Model](Mvc#Model)
+  * [View](Mvc#View)
+  * [Controller](Mvc#Controller)
 
 ## Getting started
 
