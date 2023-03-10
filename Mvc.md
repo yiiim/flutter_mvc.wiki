@@ -10,7 +10,9 @@ Mvc(
 )
 ```
 
-Model参数并不是必须的，你可以更简单的使用
+然后在Controller中处理逻辑，返回View，Model参数将会作为Controller的属性获取。
+
+如果Model参数并不是必须的，你可以更简单的使用
 
 ```dart
 Mvc(create: () => IndexPageController())
@@ -40,9 +42,9 @@ class IndexPage extends MvcView<IndexPageController, IndexPageModel> {
 }
 ```
 
-它有两个泛型参数，一个为Model的类型，一个为Controller的类型，一个```buildView```方法返回UI。
+它有两个泛型参数，一个为Model的类型，一个为Controller的类型，以及一个```buildView```方法返回UI。
 
-```buildView```中可以获取到它的Controller和Model，可以使用它们来构建UI。
+在```buildView```方法中可以通过参数```context```获取到它的Controller和Model，使用它们来构建UI。
 
 如果不需要麻烦的Model，可以使用```MvcModelessView<TControllerType extends MvcController>```，它只有一个Controller的泛型类型。
 
@@ -86,6 +88,8 @@ class IndexPage extends MvcModelessView<IndexPageController> {
   }
 }
 ```
+
+逻辑和状态管理交给Controller，View通过Controller提供的状态构建UI
 
 关于状态详细文档可以阅读此处： [Mvc的状态管理](../)
 
@@ -133,9 +137,9 @@ MvcProxy(
 )
 ```
 
-没有View的Controller可以专注于逻辑的处理，而无需返回View，但它仍然可以提供状态。这在有些时候很有用。
+```MvcProxyController```无需返回View，可以专注于逻辑的处理，而无需返回View，但它仍然可以向子级提供状态。这在有些时候很有用。
 
-### 生命周期
+### Controller生命周期
 
 在```Mvc```被挂载时，会通过```create```参数创建Controller，Controller的生命周期为：
 
@@ -187,7 +191,7 @@ static T? get<T extends MvcController>({BuildContext? context, bool Function(T c
 
 ### MvcControllerPart
 
-当Controller中逻辑较多或者状态较多时，可以将一些独立的逻辑移入```MvcControllerPart```
+当Controller中逻辑较多或者状态较多时，可以将一些独立的逻辑移入```MvcControllerPart```，食用方式如下：
 
 创建一个```MvcControllerPart```：
 

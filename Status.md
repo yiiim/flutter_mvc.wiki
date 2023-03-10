@@ -1,5 +1,5 @@
 
-# Mvc的状态管理
+# 状态管理
 
 在Mvc中，状态的类型为```MvcStateValue<T>```
 
@@ -14,9 +14,9 @@ class MvcStateValue<T> extends ChangeNotifier {
 
 它是一个类似于```ValueNotifier```的类，不过并不会在每次setValue的发送通知，仅会在调用```update()```方法时发送。这里可以理解为**每次```update()```时触发状态更新**。
 
-## 使用状态更新Widget
+## 更新Widget
 
-```MvcStateValue<T>```可以配合```MvcStateScope```更新```Widget```，它的定义如下所示：
+使用状态更新Widget，需要使用到一个```MvcStateScope```的```Widget```，它的定义如下所示：
 
 ```dart
 class MvcStateScope<TControllerType extends MvcController> extends Widget {
@@ -34,7 +34,7 @@ class MvcStateScope<TControllerType extends MvcController> extends Widget {
 
 **stateProvider** 状态提供者，通常为```MvcController```，如果为空，则状态提供者为离```MvcStateScope```最近的类型为泛型```TControllerType```的```MvcController```
 
-**child** 在状态更新时，如果有不需要更新的Widget，通过这个参数传递，可以通过```builder```方法中的参数获取
+**child** 在状态更新时，如果有不需要更新的Widget，通过这个参数传递，可以通过```builder```方法中的参数获取，用于节省性能
 
 使用方式：
 
@@ -62,11 +62,19 @@ abstract class MvcStateProvider {
 
 ## 初始化状态
 
+方法定义
+
 ```dart
 MvcStateValue<T> initState<T>(T state, {Object? key, MvcStateAccessibility accessibility = MvcStateAccessibility.public})
 ```
 
-在Controller中初始化状态，任何时候都可以使用```initState```来初始化一个新的状态，状态将会保存在Controller中直至Controller销毁。
+使用示例
+
+```dart
+initState<int>(0)
+```
+
+在Controller中任何时候都可以使用```initState```来初始化一个新的状态，状态将会保存在Controller中直至Controller销毁。
 
 **key** 状态标识，**在同一个Controller中状态依靠泛型类型以及```key```的hashCode来区分唯一性**
 
@@ -93,34 +101,38 @@ enum MvcStateAccessibility {
 * private，当前Controller以及的ControllerPart可以获取到该状态
 * internal，只有状态创建者才可以获取该状态
 
+在一个Controller实例中同一个状态只能初始化一次，泛型类型和key的hashCode相同即表示同一个状态。
+
 ## 获取状态
 
-可以在Controller中获取状态，或者在UI中使用```MvcStateScope```时在builder方法中获取状态，在Controller中获取状态的方法为：
+可以在Controller中获取状态，方法为：
 
 ```dart
 T? getState<T>({Object? key, bool onlySelf = false});
 ```
 
-获取状态时，**根据初始化状态时的Key和状态类型来查找状态**。查找状态不仅会查找当前Controller初始化的状态，还会依次查找父级中访问级别为```public```以上的状态，如果查找到最顶级还没有找到，则会查找当前所有Controller中访问级别为```global```的状态
-
-如果状态不存在则会返回null，但是如果状态本身为null，你可以使用```getStateValue```方法来获取返回的```MvcStateValue```，如果```MvcStateValue```为null则表示没有获取到改状态，如果```MvcStateValue```不为null，则它的value属性就是状态值
-
-### 从MvcStateScope获取状态
+使用示例
 
 ```dart
-MvcStateScope<IndexPageController>(
-    (MvcWidgetStateProvider state) {
-        return Text("${state.get<int>()}");
-    },
-)
+var state = getState<int>()
 ```
 
-在使用```MvcStateScope```获取状态时，默认从离```MvcStateScope```最近的类型为```MvcStateScope```所指定的泛型类型的Controller获取。也指定参数```stateProvider```从指定的Controller获取。
+获取状态时，**根据初始化状态时的Key和状态类型来查找状态**。查找状态不仅会查找当前Controller初始化的状态，还会依次查找父级中访问级别为```public```以上的状态，如果查找到最顶级还没有找到，则会查找当前所有Controller中访问级别为```global```的状态。简单的说就是可以获取到当前全部可访问的状态。
+
+在在使用```MvcStateScope```获取状态时，也是从```MvcStateProvider```获取，默认是```MvcStateScope```最近的类型为```MvcStateScope```所指定的泛型类型的Controller，也可以指定参数```stateProvider```。
+
+如果状态不存在则会返回null，但是如果状态本身为null，你可以使用```getStateValue```方法来获取返回的```MvcStateValue```，如果```MvcStateValue```为null则表示没有获取到改状态，如果```MvcStateValue```不为null，则它的value属性就是状态值
 
 ## 更新状态
 
 ```dart
 MvcStateValue<T>? updateState<T>({void Function(MvcStateValue<T> state)? updater, Object? key})
+```
+
+使用示例
+
+```dart
+updateState<int>(updater:(state)=>state.value++);
 ```
 
 **updater** 在改方法中可以将状态设置为新的值，不过即使不设置，也会触发状态更新
@@ -147,7 +159,15 @@ abstract class MvcHasPartStateProvider extends MvcStateProvider {
 }
 ```
 
-这个接口可以返回另一个状态提供者，在```MvcController```的实现中，每个```Part```中都使用了独立的状态，也就是说每个```Part```中都可以初始化同样类型同样Key的状态。在获取时使用```getStatePart<TPartType>().getState<TStateType>(key:key)```获取。
+这个接口可以根据类型返回另一个```Part```状态提供者。
+
+在```MvcController```的实现中，返回的每个```Part```状态提供者中都使用了独立的状态，也就是说每个```Part```中都可以初始化同样类型同样Key的状态。但是在```Part```中只能初始化访问级别为```internal```的状态，```internal```的状态只能通过其自身获取，所以在获取```Part```中的状态时，需要先获取该```Part```然后再获取状态，在```MvcController```获取```Part```时，将会从自己开始往父级查找，直到找到指定类型的```Part```。获取```Part```中的状态的完整代码为：
+
+```dart
+getStatePart<TPartType>().getState<TStateType>(key:key)
+```
+
+它会从当前Controller开始往父级查找类型为```TPartType```，然后使用```TPartType```获取状态。如果```TPartType```中没有找到状态，则再交给```TPartType```所属的```MvcController```去获取
 
 ```MvcController```实现的```Part```类型为```MvcControllerPart```，有关```MvcControllerPart```的创建与使用可以阅读此处
 
@@ -159,4 +179,4 @@ abstract class MvcHasPartStateProvider extends MvcStateProvider {
 
 Controller主要职责就是处理逻辑，管理状态。
 
-在Controller中无需处理UI相关的事情，只需要管理好状态，然后交由UI使用，同时UI只需获取状态然后根据状态展示UI，UI甚至都不需要知道状态是由谁提供的。状态的可访问级别可以让Controller中的状态可以被更多的想要获取的UI组件获取。Controller无需理会谁会获取状态，只需要管理谁可以获取状态即可。
+在Controller中无需处理UI相关的事情，只需要管理好状态，然后交由View使用，View只需要使用状态绘制UI的。状态的可访问级别可以让Controller中的状态可以被更多的想要获取的UI组件获取。Controller无需理会谁会获取状态，只需要管理谁可以获取状态即可。

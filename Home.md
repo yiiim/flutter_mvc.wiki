@@ -2,27 +2,33 @@
 # 文档目录
 
 * [Getting started](./#Getting-started)
-  * [使用Mvc](./#使用Mvc)
+  * [开始使用](./#开始使用)
   * [状态管理](./#状态管理)
   * [样例](./#样例)
 * [Mvc](./Mvc/#Mvc)
   * [Model](./Mvc/#Model)
-  * [MvcView](./Mvc/#MvcView)
-  * [MvcController](./Mvc/#MvcController)
+  * [View](./Mvc/#View)
+  * [Controller](./Mvc/#Controller)
+    * [创建Controller](./Mvc/#创建Controller)
+    * [创建无View的Controller](./Mvc/#创建无View的Controller)
+    * [Controller生命周期](./Mvc/#Controller生命周期)
+    * [获取其他Controller](./Mvc/#获取其他Controller)
+    * [MvcControllerPart](./Mvc/#MvcControllerPart)
 * [状态管理](./Status/#状态管理)
-  * [使用状态更新Widget](./Status/#使用状态更新Widget)
+  * [更新Widget](./Status/#更新Widget)
   * [初始化状态](./Status/#初始化状态)
   * [获取状态](./Status/#获取状态)
-    * [从MvcStateScope获取状态](./Status/#从MvcStateScope获取状态)
   * [更新状态](./Status/#更新状态)
   * [删除状态](./Status/#删除状态)
-  * [Part](./Status/#Part)
+  * [StatePart](./Status/#StatePart)
+  * [Model状态](./Status/#Model状态)
+  * [状态总结](./Status/#状态总结)
 
 # Getting started
 
-## 使用Mvc
-
 Flutter Mvc 是为了解决UI与逻辑分离的一个状态管理框架.
+
+## 开始使用
 
 分别创建```Model，MvcView<TModelType,TControllerType>，MvcController<TModelType>```
 
