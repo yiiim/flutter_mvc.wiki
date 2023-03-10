@@ -228,4 +228,4 @@ part<IndexPageControllerBannerPart>()
 
 * 每个```Part```中都可以获取它所属的Controller
 
-* 每个```Part```中都有自己的状态，在```Part```中使用状态和Controller类似，有关```Part```状态相关的文档可以阅读此处：。
+* 每个```Part```中都有自己的状态，在```Part```中使用状态和Controller类似，有关```Part```状态相关的文档可以阅读此处：[StatePart](./Status/#StatePart)。

@@ -119,7 +119,7 @@ var state = getState<int>()
 
 获取状态时，**根据初始化状态时的Key和状态类型来查找状态**。查找状态不仅会查找当前Controller初始化的状态，还会依次查找父级中访问级别为```public```以上的状态，如果查找到最顶级还没有找到，则会查找当前所有Controller中访问级别为```global```的状态。简单的说就是可以获取到当前全部可访问的状态。
 
-在在使用```MvcStateScope```获取状态时，也是从```MvcStateProvider```获取，默认是```MvcStateScope```最近的类型为```MvcStateScope```所指定的泛型类型的Controller，也可以指定参数```stateProvider```。
+在使用```MvcStateScope```获取状态时，也是从```MvcStateProvider```获取，默认是```MvcStateScope```最近的类型为```MvcStateScope```所指定的泛型类型的Controller，也可以指定参数```stateProvider```。
 
 如果状态不存在则会返回null，但是如果状态本身为null，你可以使用```getStateValue```方法来获取返回的```MvcStateValue```，如果```MvcStateValue```为null则表示没有获取到改状态，如果```MvcStateValue```不为null，则它的value属性就是状态值
 
@@ -169,7 +169,7 @@ getStatePart<TPartType>().getState<TStateType>(key:key)
 
 它会从当前Controller开始往父级查找类型为```TPartType```，然后使用```TPartType```获取状态。如果```TPartType```中没有找到状态，则再交给```TPartType```所属的```MvcController```去获取
 
-```MvcController```实现的```Part```类型为```MvcControllerPart```，有关```MvcControllerPart```的创建与使用可以阅读此处
+```MvcController```实现的```Part```类型为```MvcControllerPart```，有关```MvcControllerPart```的创建与使用可以阅读此处[MvcControllerPart](./Mvc/#MvcControllerPart)
 
 ## Model状态
 
