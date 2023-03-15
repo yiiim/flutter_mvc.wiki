@@ -189,6 +189,16 @@ T? backward<T extends MvcController>({bool sort = false}) => context.backward<T>
 static T? get<T extends MvcController>({BuildContext? context, bool Function(T controller)? where});
 ```
 
+使用方式如下：
+
+```dart
+var controller = Mvc.get<IndexPageController>();
+```
+
+**context** 如果传入```context```参数，则查找离该context最近的Controller。
+
+**where** 表示如果指定类型的Controller存在多个时，可以使用该参数筛选。
+
 ### MvcControllerPart
 
 当Controller中逻辑较多或者状态较多时，可以将一些独立的逻辑移入```MvcControllerPart```，食用方式如下：
@@ -196,7 +206,7 @@ static T? get<T extends MvcController>({BuildContext? context, bool Function(T c
 创建一个```MvcControllerPart```：
 
 ```dart
-class IndexPageControllerBannerPart extends MvcControllerPart<IndexPageControllerPart> {
+class IndexPageControllerBannerPart extends MvcControllerPart<IndexPageController> {
   @override
   void init() {
     super.init();
