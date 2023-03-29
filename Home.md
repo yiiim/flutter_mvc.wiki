@@ -23,6 +23,11 @@
   * [StatePart](./Status/#StatePart)
   * [Model状态](./Status/#Model状态)
   * [状态总结](./Status/#状态总结)
+* [依赖注入](./DependencyInjection/#依赖注入)
+  * [注入依赖](./DependencyInjection/#注入依赖)
+  * [获取依赖](./DependencyInjection/#获取依赖)
+  * [服务范围](./DependencyInjection/#服务范围)
+  * [MvcServiceScopedBuilder](./DependencyInjection/#MvcServiceScopedBuilder)
 
 # Getting started
 
